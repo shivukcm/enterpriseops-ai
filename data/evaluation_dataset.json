@@ -1,0 +1,27 @@
+[
+  {
+    "question": "What is the payment failure rate today compared to the 30-day average?",
+    "expected_answer": "Today's payment failure rate is approximately 37%, compared to a historical average of around 5%. This represents a significant 32-percentage-point increase.",
+    "context_keywords": ["payment", "failure", "rate", "today", "increase"]
+  },
+  {
+    "question": "What are the dependencies of the Payment Processing Service?",
+    "expected_answer": "The Payment Processing Service (SVC-PAY) depends on two services: Authentication Service (SVC-AUTH) for session validation and Fraud Detection Service (SVC-FRAUD) for transaction risk scoring.",
+    "context_keywords": ["SVC-PAY", "SVC-AUTH", "SVC-FRAUD", "dependency", "payment"]
+  },
+  {
+    "question": "What error code is returned when a transaction is blocked by fraud detection?",
+    "expected_answer": "Transactions blocked by the Fraud Detection Service return error code E1002 with failure reason FRAUD_DETECTION_BLOCK.",
+    "context_keywords": ["E1002", "FRAUD_DETECTION_BLOCK", "fraud", "error code"]
+  },
+  {
+    "question": "What is the escalation procedure for a P1 incident?",
+    "expected_answer": "For P1 incidents, the response time is 15 minutes and escalation goes to VP Engineering and CTO. The status page must be updated within 10 minutes of detection.",
+    "context_keywords": ["P1", "escalation", "VP Engineering", "CTO", "15 minutes"]
+  },
+  {
+    "question": "When does SVC-FRAUD experience high latency?",
+    "expected_answer": "SVC-FRAUD experiences elevated latency during its model retraining window (Sundays 02:00-04:00 UTC), when P99 response time can reach 2000ms, and when CPU utilization exceeds 85% sustained for 5+ minutes.",
+    "context_keywords": ["SVC-FRAUD", "latency", "retraining", "Sunday", "CPU"]
+  }
+]

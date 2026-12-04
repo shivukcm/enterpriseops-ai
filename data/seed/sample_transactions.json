@@ -1,0 +1,52 @@
+[
+  {
+    "payment_ref": "PAY-2026-0922-001",
+    "amount": 250.00,
+    "currency": "USD",
+    "method": "CARD",
+    "gateway": "STRIPE",
+    "status": "FAILED",
+    "failure_code": "E1002",
+    "failure_reason": "FRAUD_DETECTION_BLOCK: risk score 0.92 exceeded threshold 0.85"
+  },
+  {
+    "payment_ref": "PAY-2026-0922-002",
+    "amount": 45.00,
+    "currency": "USD",
+    "method": "CARD",
+    "gateway": "STRIPE",
+    "status": "SUCCESS",
+    "failure_code": null,
+    "failure_reason": null
+  },
+  {
+    "payment_ref": "PAY-2026-0922-003",
+    "amount": 180.00,
+    "currency": "USD",
+    "method": "UPI",
+    "gateway": "RAZORPAY",
+    "status": "FAILED",
+    "failure_code": "E1002",
+    "failure_reason": "FRAUD_DETECTION_BLOCK: risk score 0.89 exceeded threshold 0.85"
+  },
+  {
+    "payment_ref": "PAY-2026-0922-004",
+    "amount": 89.99,
+    "currency": "USD",
+    "method": "CARD",
+    "gateway": "PAYPAL",
+    "status": "FAILED",
+    "failure_code": "E1003",
+    "failure_reason": "GATEWAY_TIMEOUT: external gateway did not respond within 10000ms"
+  },
+  {
+    "payment_ref": "PAY-2026-0922-005",
+    "amount": 12.50,
+    "currency": "USD",
+    "method": "WALLET",
+    "gateway": "PAYPAL",
+    "status": "SUCCESS",
+    "failure_code": null,
+    "failure_reason": null
+  }
+]
