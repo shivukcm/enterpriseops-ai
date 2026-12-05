@@ -1,7 +1,7 @@
 # ⬡ EnterpriseOps AI
 ### Multi-Agent Enterprise Operations & Incident Resolution Platform
 
-> **BTech Final Year Project** — Demonstrates production-grade AI engineering for a Cognizant Ace Frontier Engineer role.
+> ** Demonstrates production-grade AI engineering for a Cognizant Ace Frontier Engineer role.
 
 ---
 
