@@ -119,6 +119,10 @@ async def start_investigation(
             user_query=request.user_query,
             db=db,
             run_id=run_id,
+            agent_run_db_id=agent_run.id,
+            include_sql=request.include_sql,
+            include_rag=request.include_rag,
+            include_tools=request.include_tools,
         )
 
         # Update AgentRun with results

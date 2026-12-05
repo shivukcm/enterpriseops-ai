@@ -56,7 +56,7 @@ Enterprise operations teams face a common problem: when an incident occurs, anal
 - Correlate disparate evidence
 - Write incident reports
 
-This process takes 30–90 minutes per incident. EnterpriseOps AI reduces this to **under 2 minutes** through AI-powered autonomous investigation.
+The project demonstrates how an AI-assisted workflow can reduce manual investigation work; no production timing benchmark is included.
 
 ---
 
@@ -64,7 +64,7 @@ This process takes 30–90 minutes per incident. EnterpriseOps AI reduces this t
 
 | Feature | Implementation |
 |---------|---------------|
-| Multi-Agent Workflow | LangGraph with 5 specialized agents |
+| Multi-Agent Workflow | LangGraph supervisor, evidence, synthesis, and validation agents |
 | RAG Pipeline | PostgreSQL + pgvector similarity search |
 | SQL Analysis | NL→SQL→validate→execute→explain |
 | Tool Calling | 4 approved read-only tools with authorization |
@@ -74,9 +74,9 @@ This process takes 30–90 minutes per incident. EnterpriseOps AI reduces this t
 | Monitoring | Full execution trace per request in PostgreSQL |
 | Cost Tracking | Per-request token usage and USD cost |
 | React Dashboard | 6 pages, fully connected to live backend |
-| Docker | Multi-container production deployment |
-| CI/CD | GitHub Actions: test → build → push → deploy |
-| Azure | Container Apps + PostgreSQL + Static Web Apps |
+| Docker | Multi-container local stack |
+| CI/CD | GitHub Actions: test → build → push, with an optional Azure deploy job |
+| Azure | Deployment workflow targets Container Apps and Static Web Apps; resources must be provisioned separately |
 
 ---
 
@@ -87,11 +87,9 @@ graph TD
     A[React.js Frontend] -->|REST API| B[FastAPI Backend]
     B --> C[LangGraph Supervisor]
     C --> D[SQL Agent]
-    C --> E[RAG Agent]
-    C --> F[Tool Agent]
-    D --> G[Investigation Agent]
-    E --> G
-    F --> G
+    D --> E[RAG Agent]
+    E --> F[Tool Agent]
+    F --> G[Investigation Agent]
     G --> H[Validation Agent]
     H --> B
     D -->|SELECT queries| I[(PostgreSQL)]
@@ -119,8 +117,12 @@ graph LR
         INV[Investigation Agent\nCorrelate evidence\nIdentify patterns\nBuild incident report]
         VAL[Validation Agent\nVerify claims\nCheck faithfulness\nConfidence scoring]
     end
-    S --> SQL & RAG & TOOL --> INV --> VAL
+    S --> SQL --> RAG --> TOOL --> INV --> VAL
 ```
+
+The current workflow executes SQL, RAG, and tool gathering sequentially. The operational tools
+read the demo PostgreSQL data; connecting them to live enterprise services requires separate
+integration adapters.
 
 **Agent Responsibilities:**
 
@@ -258,6 +260,15 @@ pip install -r requirements.txt
 ### 4. Install frontend dependencies
 ```bash
 cd frontend && npm install && cd ..
+```
+
+### Run tests
+```bash
+# Unit and API tests (no live database or LLM required)
+venv/bin/python -m pytest tests/unit tests/integration
+
+# End-to-end checks require the stack to be running
+ENTERPRISEOPS_E2E=1 venv/bin/python -m pytest tests/e2e
 ```
 
 ---
@@ -403,29 +414,7 @@ deploy-azure: Container Apps + Static Web Apps
 
 ## Azure Deployment
 
-Infrastructure defined in `docker/azure-deployment.bicep`:
-
-| Resource | Azure Service |
-|----------|--------------|
-| Backend API | Azure Container Apps (autoscale 1–5 replicas) |
-| Frontend | Azure Static Web Apps |
-| Database | Azure Database for PostgreSQL Flexible Server |
-| Monitoring | Azure Log Analytics (integrated via Container Apps) |
-| Registry | Azure Container Registry |
-
-> ⚠️ **Note:** Actual deployment has not been performed (requires paid Azure subscription). The Bicep template and CI/CD workflow are production-ready and can be deployed by running:
-> ```bash
-> az deployment group create --resource-group your-rg --template-file docker/azure-deployment.bicep
-> ```
-
-**pgvector on Azure:** After provisioning the PostgreSQL server, enable the extension:
-```bash
-az postgres flexible-server parameter set \
-  --resource-group your-rg \
-  --server-name enterpriseops-prod-postgres \
-  --name azure.extensions --value VECTOR
-az postgres flexible-server restart ...
-```
+The GitHub Actions workflow contains an optional deployment job targeting Azure Container Apps and Azure Static Web Apps. It does not provision infrastructure: the Azure resources, database, registry access, and required GitHub secrets must be configured separately. No Bicep template is currently included, and a live Azure deployment has not been verified.
 
 ---
 
@@ -453,7 +442,7 @@ az postgres flexible-server restart ...
 1. **LLM dependency:** All AI features require an OpenAI API key with sufficient quota.
 2. **pgvector setup:** The PostgreSQL instance must have pgvector installed. The Docker setup handles this automatically; manual setups require `CREATE EXTENSION vector`.
 3. **Evaluation dataset:** The included dataset has 5 questions. Production quality measurement requires a larger labeled dataset (50–200+ questions).
-4. **Azure deployment:** The Bicep template is untested against a live Azure subscription. Minor parameter adjustments may be needed.
+4. **Azure deployment:** Infrastructure must be provisioned separately; the deployment workflow has not been verified against a live subscription.
 5. **Concurrency:** The workflow is sequential (Supervisor → SQL → RAG → Tool → Investigation → Validation). LangGraph's Send API can parallelize SQL+RAG+Tool for lower latency.
 6. **Authentication:** No user authentication is implemented. Production deployment requires Azure AD or similar.
 
@@ -475,12 +464,12 @@ az postgres flexible-server restart ...
 ## Resume Content
 
 ### 2-line Description
-> Architected and built EnterpriseOps AI, a production-ready multi-agent enterprise incident resolution platform using LangGraph, RAG with pgvector, FastAPI, and React.js. Implemented a 5-agent LangChain workflow that autonomously investigates IT incidents, retrieves enterprise documentation, executes safe SQL queries, and generates validated structured incident reports with full AI evaluation, guardrails, and observability.
+> Built EnterpriseOps AI, a full-stack incident investigation demo using LangGraph, RAG with pgvector, FastAPI, and React.js. Its workflow gathers structured data and documentation, calls approved read-only tools, and produces a validated incident report with evaluation and monitoring support.
 
 ### Resume Bullets
-- **Built a 5-agent LangGraph workflow** (Supervisor, RAG, SQL, Tool, Validation agents) that autonomously investigates enterprise incidents, reducing investigation time from 60+ minutes to under 2 minutes, with full token/cost tracking and LLM-as-judge AI evaluation achieving >70% faithfulness scores
+- **Built a sequential LangGraph workflow** (Supervisor, SQL, RAG, Tool, Investigation, Validation) for incident analysis, with token/cost tracking and LLM-as-judge evaluation
 - **Implemented a production RAG pipeline** using LangChain, OpenAI text-embedding-3-small, PostgreSQL+pgvector, and recursive text chunking, with context engineering, retrieval precision/recall metrics, and semantic search API serving up to 1536-dimensional embeddings
-- **Designed and deployed a full-stack AI platform** with FastAPI REST backend (12 endpoints, Pydantic validation, async SQLAlchemy), React.js dashboard (6 pages, live monitoring), Docker Compose multi-container setup, GitHub Actions CI/CD, and Azure Bicep infrastructure-as-code for Container Apps and Static Web Apps
+- **Implemented a full-stack AI demo** with FastAPI REST endpoints, a React dashboard, Docker Compose, and GitHub Actions build/deployment workflows
 
 ### Technology Line
 > **Python · FastAPI · React.js · LangChain · LangGraph · Multi-Agent Systems · RAG · PostgreSQL · pgvector · OpenAI · Embeddings · Prompt Engineering · Structured Outputs · AI Evaluation · Guardrails · Monitoring · Docker · GitHub Actions CI/CD · Azure**

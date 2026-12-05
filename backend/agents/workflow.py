@@ -58,6 +58,7 @@ class AgentState(TypedDict):
     user_query: str
     task_classification: str
     agents_required: list[str]
+    enabled_evidence_agents: list[str]
     execution_plan: str
 
     # Per-agent context hints from supervisor
@@ -146,6 +147,18 @@ def _parse_json_response(response: str, agent_name: str) -> dict:
     }
 
 
+def _filter_evidence_agents(
+    agents_required: list[str],
+    enabled_evidence_agents: list[str],
+) -> list[str]:
+    evidence_agents = {"SQL_AGENT", "RAG_AGENT", "TOOL_AGENT"}
+    enabled = set(enabled_evidence_agents)
+    return [
+        agent for agent in agents_required
+        if agent not in evidence_agents or agent in enabled
+    ]
+
+
 # ── Node functions ────────────────────────────────────────────────────────────
 
 async def supervisor_node(state: AgentState, db, tracker: MonitoringTracker) -> AgentState:
@@ -202,7 +215,10 @@ async def supervisor_node(state: AgentState, db, tracker: MonitoringTracker) -> 
     )
 
     state["task_classification"] = parsed.get("task_classification", "GENERAL_OPS")
-    state["agents_required"] = parsed.get("agents_required", ["RAG_AGENT", "INVESTIGATION_AGENT", "VALIDATION_AGENT"])
+    state["agents_required"] = _filter_evidence_agents(
+        parsed.get("agents_required", ["RAG_AGENT", "INVESTIGATION_AGENT", "VALIDATION_AGENT"]),
+        state["enabled_evidence_agents"],
+    )
     state["execution_plan"] = parsed.get("execution_plan", "")
     state["context_for_sql"] = parsed.get("context_for_sql", state["user_query"])
     state["context_for_rag"] = parsed.get("context_for_rag", state["user_query"])
@@ -422,7 +438,15 @@ async def tool_agent_node(state: AgentState, db, tracker: MonitoringTracker) -> 
     if not state.get("context_for_tools"):
         return state
 
-    registry = ToolRegistry(db=db, run_id=state["run_id"])
+    agent_run_db_id = tracker.agent_run_db_id
+    if agent_run_db_id is None:
+        raise RuntimeError("Tool execution requires a persisted agent run.")
+
+    registry = ToolRegistry(
+        db=db,
+        run_id=state["run_id"],
+        agent_run_db_id=agent_run_db_id,
+    )
 
     await tracker.log_event(
         db=db, event_type="AGENT_START", agent_name="TOOL_AGENT",
@@ -692,6 +716,11 @@ async def run_investigation(
     user_query: str,
     db,
     run_id: Optional[str] = None,
+    include_sql: bool = True,
+    include_rag: bool = True,
+    include_tools: bool = True,
+    *,
+    agent_run_db_id: int,
 ) -> dict:
     """
     Execute the full multi-agent investigation workflow.
@@ -704,7 +733,7 @@ async def run_investigation(
       - Token usage and cost
     """
     run_id = run_id or str(uuid.uuid4())
-    tracker = MonitoringTracker(run_id=run_id)
+    tracker = MonitoringTracker(run_id=run_id, agent_run_db_id=agent_run_db_id)
     start = time.time()
 
     initial_state: AgentState = {
@@ -712,6 +741,15 @@ async def run_investigation(
         "user_query": user_query,
         "task_classification": "",
         "agents_required": [],
+        "enabled_evidence_agents": [
+            agent
+            for enabled, agent in (
+                (include_sql, "SQL_AGENT"),
+                (include_rag, "RAG_AGENT"),
+                (include_tools, "TOOL_AGENT"),
+            )
+            if enabled
+        ],
         "execution_plan": "",
         "context_for_sql": "",
         "context_for_rag": "",

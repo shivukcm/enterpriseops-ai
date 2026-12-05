@@ -1,26 +1,22 @@
-"""
-tests/e2e/test_full_workflow.py — End-to-end integration tests for the full stack platform.
+"""End-to-end tests for a separately running EnterpriseOps AI stack."""
 
-Tests core capabilities:
-  - System Health & Provider Detection
-  - Guardrail Protection
-  - Knowledge Base Semantic Search
-  - SQL Analytics
-  - Cost & Telemetry Reporting
-"""
+import os
+
+import pytest
+import pytest_asyncio
+from httpx import AsyncClient
 
 
-from backend.main import app
+pytestmark = pytest.mark.skipif(
+    os.getenv("ENTERPRISEOPS_E2E") != "1",
+    reason="Set ENTERPRISEOPS_E2E=1 to run against a live EnterpriseOps AI stack.",
+)
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
-@pytest.fixture
+@pytest_asyncio.fixture
 async def client():
-    async with AsyncClient(base_url="http://localhost:8000") as c:
+    base_url = os.getenv("ENTERPRISEOPS_API_URL", "http://localhost:8000")
+    async with AsyncClient(base_url=base_url) as c:
         yield c
 
 

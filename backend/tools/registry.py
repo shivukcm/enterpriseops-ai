@@ -175,7 +175,7 @@ async def _tool_get_operational_metrics(args: dict, db: AsyncSession) -> dict:
                 ROUND(100.0 * SUM(CASE WHEN p.status = 'FAILED' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS failure_rate_pct,
                 SUM(p.amount) AS total_amount
             FROM payments p
-            WHERE p.created_at >= NOW() - INTERVAL :hours
+            WHERE p.created_at >= NOW() - CAST(:hours AS interval)
         """),
         {"hours": f"{inp.hours} hours"},
     )
@@ -227,9 +227,10 @@ class ToolRegistry:
     Any request for an unregistered tool is rejected and logged.
     """
 
-    def __init__(self, db: AsyncSession, run_id: str):
+    def __init__(self, db: AsyncSession, run_id: str, agent_run_db_id: int):
         self.db = db
         self.run_id = run_id
+        self.agent_run_db_id = agent_run_db_id
 
     def list_tools(self) -> list[dict]:
         return [
@@ -262,7 +263,7 @@ class ToolRegistry:
 
         # Log every tool call (including unauthorized attempts)
         log = ToolCallLog(
-            agent_run_id=0,   # will be updated by caller if agent_run_id is known
+            agent_run_id=self.agent_run_db_id,
             run_id=self.run_id,
             tool_name=tool_name,
             tool_input=tool_input,
