@@ -1,7 +1,7 @@
 # ⬡ EnterpriseOps AI
 ### Multi-Agent Enterprise Operations & Incident Resolution Platform
 
-> ** Demonstrates production-grade AI engineering for a Cognizant Ace Frontier Engineer role.
+>
 
 ---
 
