@@ -230,6 +230,17 @@ Interactive docs: `http://localhost:8000/docs`
 
 ---
 
+## Data Sources
+
+| Dataset | Source | Path | Use |
+|---------|--------|------|-----|
+| Olist Brazilian E-Commerce | Public dataset | `data/transactions/olist_*.csv` | Transactional customers, orders, payments |
+| Stripe Payment Error Codes | Stripe public docs | `data/knowledge_base/stripe_payment_error_codes.md` | RAG knowledge base (external, labeled) |
+| PaySim | Synthetic mobile money | `data/seed/PS_20174392719_1491204439457_log.csv` | Sample transactions (`data/seed/sample_transactions.json`) |
+| RAGBench TechQA | RAGBench benchmark | `data/evaluation/*.parquet` | Evaluation dataset (`data/evaluation_dataset.json`) |
+
+Mock incidents in `seed.py` are explicitly labeled `(SYNTHETIC)` and are not real enterprise data.
+
 ## Setup Instructions
 
 ### Prerequisites
@@ -248,6 +259,7 @@ cd enterpriseops-ai
 ```bash
 cp .env.example .env
 # Edit .env — set your OPENAI_API_KEY and database URL
+# .env is gitignored; never commit real API keys
 ```
 
 ### 3. Install backend dependencies

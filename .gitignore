@@ -32,6 +32,9 @@ Thumbs.db
 # Docker
 .docker/
 
-# Data (don't commit large files)
+# Data (don't commit large datasets)
+data/transactions/*.csv
+data/evaluation/*.parquet
+data/seed/*.csv
 data/knowledge_base/*.pdf
 data/uploads/

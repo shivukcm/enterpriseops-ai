@@ -42,6 +42,50 @@ logger = logging.getLogger(__name__)
 
 ENTERPRISE_DOCS = [
     {
+        "title": "Stripe Payment Error Codes (External — Stripe Public Documentation)",
+        "doc_type": "GUIDE",
+        "category": "PAYMENT",
+        "source": "stripe.com",
+        "is_internal": False,
+        "content": """
+# Stripe Payment Error Codes — External Reference (Stripe Public Documentation)
+
+This document contains Stripe's public API error code reference. It is third-party
+documentation published by Stripe, not internal EnterpriseOps AI policy. Use it for
+reference when interpreting payment gateway errors returned by Stripe.
+
+Source: https://docs.stripe.com/api/errors
+
+The following table describes Stripe error codes. When an API error has a `code`
+value, its `doc_url` attribute contains a link to that error code's entry.
+
+Card decline errors:
+- `card_declined` — The card has been declined. The error also includes a `decline_code`.
+- `insufficient_funds` — The customer's account has insufficient funds.
+- `expired_card` — The card has expired.
+- `incorrect_number` — The card number is invalid.
+- `incorrect_cvc` — The card's security code is incorrect.
+- `incorrect_expiry_month` / `incorrect_expiry_year` — The card's expiry date is incorrect.
+- `processing_error` — An error occurred while processing the card.
+
+API errors:
+- `api_key_expired` — The API key provided has expired.
+- `authentication_required` — The payment requires authentication to proceed.
+- `rate_limit` — Too many requests hit the API too quickly.
+- `resource_missing` — The ID provided isn't valid.
+- `account_invalid` — The API key can't access the specified Account (HTTP 403).
+- `livemode_mismatch` — Test and live mode keys are not mixed.
+- `idempotency_key_in_use` — Duplicate request detected.
+- `lock_timeout` — Object is being accessed by another request; retry.
+
+PaymentIntent errors:
+- `payment_intent_payment_attempt_failed` — The latest payment attempt failed.
+- `payment_intent_authentication_failure` — The payment method failed authentication.
+- `payment_method_provider_decline` — Declined by the issuer or customer.
+- `payment_method_provider_timeout` — The payment method failed due to a timeout.
+""",
+    },
+    {
         "title": "Payment Service Architecture and Dependencies",
         "doc_type": "SOP",
         "category": "PAYMENT",
@@ -245,6 +289,12 @@ async def seed_knowledge_base():
         logger.info("⏳ Seeding knowledge base with enterprise documents...")
         for doc_data in ENTERPRISE_DOCS:
             try:
+                doc_metadata = {}
+                if doc_data.get("source"):
+                    doc_metadata["source"] = doc_data["source"]
+                if "is_internal" in doc_data:
+                    doc_metadata["is_internal"] = doc_data["is_internal"]
+
                 await pipeline.ingest_document(
                     db=db,
                     title=doc_data["title"],
@@ -253,6 +303,7 @@ async def seed_knowledge_base():
                     doc_type=doc_data["doc_type"],
                     category=doc_data["category"],
                     uploaded_by="system",
+                    doc_metadata=doc_metadata,
                 )
                 logger.info(f"  ✓ Ingested: {doc_data['title']}")
             except Exception as e:

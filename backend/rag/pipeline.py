@@ -111,6 +111,7 @@ class RAGPipeline:
         category: str = "GENERAL",
         uploaded_by: str = "system",
         run_id: Optional[str] = None,
+        doc_metadata: Optional[dict] = None,
     ) -> Document:
         """
         Full ingestion pipeline:
@@ -126,6 +127,7 @@ class RAGPipeline:
             doc_type=doc_type,
             category=category,
             uploaded_by=uploaded_by,
+            doc_metadata=doc_metadata or {},
             is_processed=False,
         )
         db.add(doc)
