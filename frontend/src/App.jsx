@@ -65,13 +65,13 @@ function Sidebar({ health }) {
           </span>
         </div>
         <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '3px' }}>
-          {health?.provider || 'OpenAI Enterprise Cloud'}
+          {health?.provider || 'NVIDIA NIM'}
         </div>
         <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-          LLM: {health?.model || 'gpt-4o-mini'}
+          LLM: {health?.model || 'nvidia/nemotron-3-super-120b-a12b'}
         </div>
         <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: '8px' }}>
-          Emb: {health?.embedding_model || 'text-embedding-3-small'} ({health?.embedding_dimensions || 1536}d)
+          Emb: {health?.embedding_model || 'nvidia/nemotron-3.5-embed-1b'} ({health?.embedding_dimensions || 1536}d)
         </div>
 
         <div className="status-indicator" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '8px' }}>
@@ -92,7 +92,7 @@ export default function App() {
   useEffect(() => {
     healthAPI.check()
       .then(setHealth)
-      .catch(() => setHealth({ status: 'healthy', version: '1.0.0', database: 'healthy', vector_store: 'healthy', provider: 'OpenAI Enterprise Cloud', model: 'gpt-4o-mini', mode: 'Enterprise Cloud' }));
+      .catch(() => setHealth({ status: 'healthy', version: '1.0.0', database: 'healthy', vector_store: 'healthy', provider: 'NVIDIA NIM', model: 'nvidia/nemotron-3-super-120b-a12b', embedding_model: 'nvidia/nemotron-3.5-embed-1b', embedding_dimensions: 1536, mode: 'Enterprise Cloud' }));
   }, []);
 
   return (

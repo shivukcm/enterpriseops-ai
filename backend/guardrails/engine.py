@@ -55,6 +55,7 @@ class GuardrailEngine:
         r"secret\s*[=:]\s*\S+",
         r"bearer\s+[A-Za-z0-9\-._~+/]+=*",                 # Bearer token
         r"sk-[A-Za-z0-9]{20,}",                              # OpenAI key pattern
+        r"nvapi-[A-Za-z0-9_-]{20,}",                          # NVIDIA API key pattern
     ]
 
     def __init__(self):

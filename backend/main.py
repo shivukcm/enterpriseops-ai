@@ -347,8 +347,7 @@ def create_app() -> FastAPI:
         version=settings.app_version,
         description=(
             "Multi-Agent Enterprise Operations & Incident Resolution Platform. "
-            "Supports any AI API provider (OpenAI, Groq, DeepSeek, OpenRouter, Together, Gemini, Ollama) "
-            "and runs both online and offline."
+            "Supports NVIDIA NIM for both LLM and embedding operations."
         ),
         docs_url="/docs",
         redoc_url="/redoc",

@@ -238,7 +238,7 @@ async def _ingest_olist_customers(session, customers_df: pd.DataFrame) -> dict:
         cust = Customer(
             customer_code=row["customer_id"],
             name=row["customer_unique_id"],
-            email=f"{row['customer_unique_id']}@olist.example.com",
+            email=f"{row['customer_id']}@olist.example.com",
             phone=None,
             segment=_segment_for_state(row["customer_state"]),
             region=row["customer_state"],
@@ -277,6 +277,7 @@ async def _ingest_olist_orders(session, orders_df: pd.DataFrame, cust_id_map: di
     inserted = 0
     skipped = 0
     id_map = {}
+    customer_id_map = {}
 
     orders_df = orders_df[orders_df["customer_id"].isin(cust_id_map.keys())].copy()
 
@@ -297,6 +298,7 @@ async def _ingest_olist_orders(session, orders_df: pd.DataFrame, cust_id_map: di
             created_at=row["order_purchase_timestamp"] if pd.notna(row["order_purchase_timestamp"]) else datetime.utcnow(),
             completed_at=completed_at if pd.notna(completed_at) else None,
         )
+        customer_id_map[row["order_id"]] = cust_id_map[row["customer_id"]]
         batch.append(order)
 
         if len(batch) >= BATCH_SIZE:
@@ -323,10 +325,20 @@ async def _ingest_olist_orders(session, orders_df: pd.DataFrame, cust_id_map: di
             await session.rollback()
             skipped += len(batch)
 
-    return {"inserted": inserted, "skipped": skipped, "id_map": id_map}
+    return {
+        "inserted": inserted,
+        "skipped": skipped,
+        "id_map": id_map,
+        "customer_id_map": customer_id_map,
+    }
 
 
-async def _ingest_olist_payments(session, payments_df: pd.DataFrame, order_id_map: dict) -> dict:
+async def _ingest_olist_payments(
+    session,
+    payments_df: pd.DataFrame,
+    order_id_map: dict,
+    order_customer_id_map: dict,
+) -> dict:
     inserted = 0
     skipped = 0
 
@@ -359,7 +371,7 @@ async def _ingest_olist_payments(session, payments_df: pd.DataFrame, order_id_ma
         payment = Payment(
             payment_ref=f"OLIST-{row['order_id']}-{int(row['payment_sequential'])}",
             order_id=order_db_id,
-            customer_id=0,
+            customer_id=order_customer_id_map[row["order_id"]],
             amount=float(row["payment_value"]),
             currency="BRL",
             method=method,
@@ -377,16 +389,7 @@ async def _ingest_olist_payments(session, payments_df: pd.DataFrame, order_id_ma
                 session.add_all(batch)
                 await session.flush()
                 for obj in batch:
-                    res = await session.execute(
-                        text("SELECT customer_id FROM orders WHERE id = :oid"),
-                        {"oid": obj.order_id},
-                    )
-                    row_db = res.fetchone()
-                    if row_db:
-                        obj.customer_id = row_db[0]
-                        inserted += 1
-                    else:
-                        skipped += 1
+                    inserted += 1
                 batch = []
             except Exception:
                 await session.rollback()
@@ -398,16 +401,7 @@ async def _ingest_olist_payments(session, payments_df: pd.DataFrame, order_id_ma
             session.add_all(batch)
             await session.flush()
             for obj in batch:
-                res = await session.execute(
-                    text("SELECT customer_id FROM orders WHERE id = :oid"),
-                    {"oid": obj.order_id},
-                )
-                row_db = res.fetchone()
-                if row_db:
-                    obj.customer_id = row_db[0]
-                    inserted += 1
-                else:
-                    skipped += 1
+                inserted += 1
         except Exception:
             await session.rollback()
             skipped += len(batch)
@@ -432,6 +426,7 @@ async def seed_database() -> None:
             service_objs.append(svc)
         await session.flush()
         pay_svc = next(s for s in service_objs if s.service_code == "SVC-PAY")
+        pay_svc_id = pay_svc.id
         print(f"  ✓ Services: {len(service_objs)} inserted")
 
         for e in EMPLOYEES:
@@ -468,7 +463,12 @@ async def seed_database() -> None:
         payments_df = pd.read_csv(OLIST_ORDER_PAYMENTS_CSV)
         payments_df = _clean_payments(payments_df)
         print(f"  ℹ Olist payments after cleaning: {len(payments_df)}")
-        pay_result = await _ingest_olist_payments(session, payments_df, order_result["id_map"])
+        pay_result = await _ingest_olist_payments(
+            session,
+            payments_df,
+            order_result["id_map"],
+            order_result["customer_id_map"],
+        )
         await session.commit()
         print(
             f"  ✓ Payments: {pay_result['inserted']} inserted, "
@@ -476,11 +476,7 @@ async def seed_database() -> None:
         )
 
         for i_data in INCIDENTS_DATA:
-            svc = next(
-                (s for s in service_objs if "Payment" in i_data["title"] and s.service_code == "SVC-PAY"),
-                service_objs[0],
-            )
-            inc = Incident(service_id=svc.id, **i_data)
+            inc = Incident(service_id=pay_svc_id, **i_data)
             session.add(inc)
         await session.commit()
         print(f"  ✓ Incidents: {len(INCIDENTS_DATA)} inserted (synthetic, labeled)")
@@ -501,5 +497,8 @@ async def seed_database() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(init_db())
-    asyncio.run(seed_database())
+    async def main():
+        await init_db()
+        await seed_database()
+
+    asyncio.run(main())

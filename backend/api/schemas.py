@@ -230,7 +230,7 @@ class HealthResponse(BaseModel):
     version: str
     database: str
     vector_store: str
-    provider: str = "OpenAI Enterprise Cloud"
+    provider: str = "NVIDIA NIM"
     model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int = 1536

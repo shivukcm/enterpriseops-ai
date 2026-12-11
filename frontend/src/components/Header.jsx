@@ -38,8 +38,8 @@ export default function Header({ health }) {
         {/* AI Provider Chip */}
         <div className="provider-pill">
           <span className="provider-icon">⚡</span>
-          <span className="provider-label">{health?.provider || 'OpenAI Enterprise'}</span>
-          <span className="provider-model">{health?.model || 'gpt-4o-mini'}</span>
+          <span className="provider-label">{health?.provider || 'NVIDIA NIM'}</span>
+          <span className="provider-model">{health?.model || 'nvidia/nemotron-3-super-120b-a12b'}</span>
         </div>
 
         {/* Quick action button */}

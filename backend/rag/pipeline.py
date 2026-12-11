@@ -3,7 +3,7 @@ rag/pipeline.py — Complete RAG pipeline.
 
 Responsibilities:
   1. Document ingestion — receive text, split into chunks
-  2. Embedding generation — call OpenAI embeddings API
+  2. Embedding generation — call NVIDIA embeddings API
   3. Storage — persist chunks + embeddings in PostgreSQL via pgvector
   4. Retrieval — cosine similarity search using pgvector's <=> operator
   5. Context construction — format retrieved chunks for LLM prompting
@@ -55,41 +55,22 @@ class RAGPipeline:
     """
 
     def __init__(self):
-        # LangChain OpenAI embeddings wrapper
+        # LangChain's OpenAI-compatible embeddings adapter for NVIDIA NIM
         # Why LangChain here? It handles rate-limiting, retries, and batching
         # automatically, which are production requirements for the embedding step.
-        if settings.openai_api_type == "azure":
-            from langchain_openai import AzureOpenAIEmbeddings
-            self.embedder = AzureOpenAIEmbeddings(
-                azure_endpoint=settings.azure_openai_endpoint,
-                api_key=settings.effective_embedding_api_key,
-                azure_deployment=settings.azure_openai_embedding_deployment,
-                openai_api_version=settings.azure_openai_api_version,
-                max_retries=3,
-                request_timeout=60.0,
-            )
-        else:
-            embed_api_key = settings.effective_embedding_api_key or "sk-enterprise-cloud-key"
-            embed_base_url = settings.effective_embedding_base_url
+        embed_api_key = settings.effective_embedding_api_key
+        if not embed_api_key:
+            raise RuntimeError("NVIDIA_API_KEY is required")
 
-            embed_kwargs = {
-                "model": settings.openai_embedding_model,
-                "openai_api_key": embed_api_key,
-                "max_retries": 3,
-                "request_timeout": 60.0,
-            }
-            if embed_base_url:
-                embed_kwargs["base_url"] = embed_base_url
-                embed_kwargs["check_embedding_ctx_length"] = False
-                # If custom base_url explicitly points to openai.com, dimensions can be supplied for v3 models
-                if "api.openai.com" in embed_base_url and settings.openai_embedding_model in ("text-embedding-3-small", "text-embedding-3-large"):
-                    embed_kwargs["dimensions"] = settings.embedding_dimensions
-            else:
-                # Direct OpenAI supports dimensions on v3 embedding models
-                if settings.openai_embedding_model in ("text-embedding-3-small", "text-embedding-3-large"):
-                    embed_kwargs["dimensions"] = settings.embedding_dimensions
-
-            self.embedder = OpenAIEmbeddings(**embed_kwargs)
+        embed_kwargs = {
+            "model": settings.nvidia_embedding_model,
+            "api_key": embed_api_key,
+            "base_url": settings.effective_embedding_base_url,
+            "check_embedding_ctx_length": False,
+            "max_retries": 3,
+            "request_timeout": 60.0,
+        }
+        self.embedder = OpenAIEmbeddings(**embed_kwargs)
 
         # RecursiveCharacterTextSplitter attempts to preserve sentence/paragraph
         # boundaries, giving better semantic coherence than fixed-length splits.
@@ -148,7 +129,7 @@ class RAGPipeline:
             input_summary=f"Embedding {len(raw_chunks)} chunks for '{title}'",
             output_summary=f"Generated {len(embeddings)} embeddings in {embedding_ms}ms",
             latency_ms=embedding_ms,
-            model_used=settings.openai_embedding_model,
+            model_used=settings.nvidia_embedding_model,
         )
 
         # 4. Persist chunks with embeddings
@@ -326,7 +307,7 @@ class RAGPipeline:
             input_summary=f"Query: {query[:100]}",
             output_summary=f"Retrieved {len(chunks)} chunks (top similarity: {top_sim})",
             latency_ms=embed_ms + retrieval_ms,
-            model_used=settings.openai_embedding_model,
+            model_used=settings.nvidia_embedding_model,
         )
 
         return chunks

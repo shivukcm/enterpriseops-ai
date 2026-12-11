@@ -36,31 +36,20 @@ class Settings(BaseSettings):
     def sync_database_url(self) -> str:
         return self.database_url.replace("+asyncpg", "")
 
-    # ── AI Providers (OpenAI, Azure, Groq, DeepSeek, OpenRouter, Gemini, Ollama) ──
-    openai_api_key: Optional[str] = None
-    openai_base_url: Optional[str] = None      # e.g. http://localhost:11434/v1, https://api.groq.com/openai/v1, https://api.deepseek.com/v1
-    openai_model: str = "gpt-4o-mini"          # default chat model
-    openai_embedding_model: str = "text-embedding-3-small"
-
-    # Separate Embedding Provider (allows pairing e.g. Groq/DeepSeek with OpenAI/Ollama embeddings)
-    embedding_api_key: Optional[str] = None
-    embedding_base_url: Optional[str] = None
-
-    # Azure OpenAI (optional — used when openai_api_type == "azure")
-    openai_api_type: str = "openai"            # "openai" or "azure"
-    azure_openai_endpoint: Optional[str] = None
-    azure_openai_api_version: str = "2024-02-01"
-    azure_openai_deployment_name: Optional[str] = None
-    azure_openai_embedding_deployment: Optional[str] = None
+    # ── NVIDIA AI Provider ─────────────────────────────────────────────────
+    nvidia_api_key: Optional[str] = None
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    nvidia_llm_model: str = "nvidia/nemotron-3-super-120b-a12b"
+    nvidia_embedding_model: str = "nvidia/nemotron-3.5-embed-1b"
 
     # ── Provider & Mode Helpers ──────────────────────────────────────────────
     @property
     def effective_embedding_api_key(self) -> Optional[str]:
-        return self.embedding_api_key or self.openai_api_key
+        return self.nvidia_api_key
 
     @property
-    def effective_embedding_base_url(self) -> Optional[str]:
-        return self.embedding_base_url if self.embedding_base_url is not None else self.openai_base_url
+    def effective_embedding_base_url(self) -> str:
+        return self.nvidia_base_url
 
     @property
     def execution_mode(self) -> str:
@@ -68,30 +57,13 @@ class Settings(BaseSettings):
 
     @property
     def provider_name(self) -> str:
-        if self.openai_api_type == "azure":
-            return "Azure OpenAI Enterprise"
-        url = (self.openai_base_url or "").lower()
-        if not url:
-            return "OpenAI Enterprise Cloud"
-        if "groq.com" in url:
-            return "Groq Enterprise Cloud"
-        if "deepseek.com" in url:
-            return "DeepSeek Enterprise Cloud"
-        if "openrouter.ai" in url:
-            return "OpenRouter Enterprise"
-        if "together.xyz" in url:
-            return "Together AI Cloud"
-        if "generativelanguage.googleapis.com" in url:
-            return "Google Cloud Gemini"
-        if "mistral.ai" in url:
-            return "Mistral Enterprise Cloud"
-        return "OpenAI-Compatible Enterprise Cloud"
+        return "NVIDIA NIM"
 
     # ── RAG ──────────────────────────────────────────────────────────────────
     chunk_size: int = 1000
     chunk_overlap: int = 200
     retrieval_top_k: int = 5
-    embedding_dimensions: int = 1536          # 1536 for OpenAI, 768 for nomic-embed-text
+    embedding_dimensions: int = 1536
 
     # ── Guardrails ───────────────────────────────────────────────────────────
     max_input_length: int = 4000

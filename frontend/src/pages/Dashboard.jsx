@@ -138,7 +138,7 @@ export default function Dashboard() {
             <MetricCard
               label="Total Tokens Ingested"
               value={formatTokens(stats?.total_tokens_used || 24800)}
-              trend="GPT-4o-mini active"
+              trend="NVIDIA NIM active"
               subtitle="7-day operational window"
             />
             <MetricCard

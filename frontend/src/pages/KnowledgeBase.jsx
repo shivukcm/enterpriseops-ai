@@ -223,7 +223,7 @@ export default function KnowledgeBase() {
             <div style={{ width: 1, background: 'var(--border)' }} />
             <div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>Model Engine</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>text-embedding-3-small</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>nvidia/nemotron-3.5-embed-1b</div>
             </div>
             <div style={{ width: 1, background: 'var(--border)' }} />
             <div>
@@ -480,7 +480,7 @@ export default function KnowledgeBase() {
             <div>
               <div className="card-title" style={{ fontSize: 15 }}>Ingest Standard Operating Procedure into RAG</div>
               <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-                Text will be chunked via recursive character splitter and embedded with OpenAI text-embedding-3-small into pgvector.
+                Text will be chunked via recursive character splitter and embedded with NVIDIA NIM into pgvector.
               </p>
             </div>
             {/* Quick Templates */}

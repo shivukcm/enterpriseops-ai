@@ -127,3 +127,14 @@ async def init_db() -> None:
 
         # Create all tables defined via ORM models
         await conn.run_sync(Base.metadata.create_all)
+
+        # Widen source-identifier columns to preserve full Olist IDs.
+        await conn.execute(text(
+            "ALTER TABLE customers ALTER COLUMN customer_code TYPE VARCHAR(64)"
+        ))
+        await conn.execute(text(
+            "ALTER TABLE orders ALTER COLUMN order_number TYPE VARCHAR(64)"
+        ))
+        await conn.execute(text(
+            "ALTER TABLE payments ALTER COLUMN payment_ref TYPE VARCHAR(100)"
+        ))

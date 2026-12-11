@@ -735,7 +735,7 @@ EnterpriseOps-AI/
 | Backend | Python, FastAPI |
 | AI Orchestration | LangGraph |
 | LLM Framework | LangChain |
-| LLM Provider | OpenAI / Azure / NVIDIA-compatible |
+| LLM Provider | NVIDIA NIM |
 | Embeddings | Configurable embedding model |
 | Vector Database | PostgreSQL + pgvector |
 | Relational Database | PostgreSQL |
@@ -755,14 +755,12 @@ EnterpriseOps-AI/
 Create a `.env` file in the project root. **Never commit `.env` or API keys to GitHub.**
 
 ```env
-# ── Cloud AI Engine ─────────────
-OPENAI_API_KEY=
+# ── NVIDIA AI Engine ────────────
 NVIDIA_API_KEY=
-OPENAI_MODEL=gpt-4o-mini
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+NVIDIA_LLM_MODEL=nvidia/nemotron-3-super-120b-a12b
+NVIDIA_EMBEDDING_MODEL=nvidia/nemotron-3.5-embed-1b
 EMBEDDING_DIMENSIONS=1536
-OPENAI_BASE_URL=
-NVIDIA_BASE_URL=
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
 
 # ── Database ────────────────────
 DATABASE_URL=postgresql+asyncpg://enterpriseops:enterpriseops@localhost:5432/enterpriseops_db
@@ -803,7 +801,7 @@ Copy `.env.example` to `.env` and fill in your own values.
 * PostgreSQL 16
 * pgvector extension
 * Git
-* LLM provider API key (OpenAI, Azure, NVIDIA, or compatible)
+* NVIDIA API key
 
 
 
@@ -1135,4 +1133,4 @@ By combining LangGraph, LangChain, PostgreSQL, pgvector, FastAPI, and React, the
 
 ### Core Technologies
 
-Python · FastAPI · React.js · LangChain · LangGraph · Multi-Agent Systems · RAG · PostgreSQL · pgvector · OpenAI · Embeddings · SQL Intelligence · Prompt Engineering · Structured Outputs · AI Evaluation · Guardrails · Monitoring · Docker · GitHub Actions · Azure
+Python · FastAPI · React.js · LangChain · LangGraph · Multi-Agent Systems · RAG · PostgreSQL · pgvector · NVIDIA NIM · Embeddings · SQL Intelligence · Prompt Engineering · Structured Outputs · AI Evaluation · Guardrails · Monitoring · Docker · GitHub Actions · Azure

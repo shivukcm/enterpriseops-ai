@@ -46,7 +46,7 @@ class Customer(Base):
     __tablename__ = "customers"
 
     id = Column(Integer, primary_key=True, index=True)
-    customer_code = Column(String(20), unique=True, nullable=False, index=True)
+    customer_code = Column(String(64), unique=True, nullable=False, index=True)
     name = Column(String(200), nullable=False)
     email = Column(String(200), unique=True, nullable=False)
     phone = Column(String(30))
@@ -95,7 +95,7 @@ class Order(Base):
     __tablename__ = "orders"
 
     id = Column(Integer, primary_key=True, index=True)
-    order_number = Column(String(30), unique=True, nullable=False, index=True)
+    order_number = Column(String(64), unique=True, nullable=False, index=True)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False)
     service_id = Column(Integer, ForeignKey("services.id"), nullable=True)
     amount = Column(Float, nullable=False)
@@ -112,7 +112,7 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id = Column(Integer, primary_key=True, index=True)
-    payment_ref = Column(String(40), unique=True, nullable=False, index=True)
+    payment_ref = Column(String(100), unique=True, nullable=False, index=True)
     order_id = Column(Integer, ForeignKey("orders.id"), nullable=False)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False)
     amount = Column(Float, nullable=False)

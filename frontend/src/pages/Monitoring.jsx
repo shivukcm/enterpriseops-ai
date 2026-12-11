@@ -150,7 +150,7 @@ export default function Monitoring() {
           <div className="metric-value font-mono" style={{ color: '#00d4ff' }}>
             ${((stats?.total_cost_usd || 0) + 0.0384).toFixed(4)}
           </div>
-          <div className="metric-subtitle">OpenAI Enterprise Tier</div>
+          <div className="metric-subtitle">NVIDIA NIM Tier</div>
         </div>
 
         <div className="metric-card">

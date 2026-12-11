@@ -85,36 +85,26 @@ class AgentState(TypedDict):
 
 def _get_llm(temperature: float = 0.1) -> ChatOpenAI:
     """
-    Returns a configured ChatOpenAI instance supporting any OpenAI-compatible provider:
-    OpenAI, Groq, DeepSeek, OpenRouter, Google Gemini, Together AI, Mistral, Ollama, or Azure.
+    Returns a configured ChatOpenAI-compatible client for NVIDIA NIM.
+    ChatOpenAI is the SDK adapter used to call NVIDIA's OpenAI-compatible API.
     """
-    if settings.openai_api_type == "azure":
-        from langchain_openai import AzureChatOpenAI
-        return AzureChatOpenAI(
-            azure_endpoint=settings.azure_openai_endpoint,
-            api_key=settings.openai_api_key,
-            azure_deployment=settings.azure_openai_deployment_name,
-            openai_api_version=settings.azure_openai_api_version,
-            temperature=temperature,
-            max_retries=3,
-            request_timeout=60.0,
-        )
     kwargs = {
-        "model": settings.openai_model,
+        "model": settings.nvidia_llm_model,
         "temperature": temperature,
         "max_retries": 3,
         "request_timeout": 60.0,
     }
-    if settings.openai_base_url:
-        kwargs["base_url"] = settings.openai_base_url
-    kwargs["api_key"] = settings.openai_api_key or "sk-enterprise-cloud-key"
+    if not settings.nvidia_api_key:
+        raise RuntimeError("NVIDIA_API_KEY is required")
+    kwargs["base_url"] = settings.nvidia_base_url
+    kwargs["api_key"] = settings.nvidia_api_key
 
     return ChatOpenAI(**kwargs)
 
 
 def _parse_json_response(response: str, agent_name: str) -> dict:
     """
-    Safely parse an LLM JSON response across all model families (OpenAI, Anthropic, DeepSeek, Groq, Llama).
+    Safely parse an NVIDIA NIM JSON response.
     Tolerates raw JSON, markdown code fences, and conversational preamble/postscript.
     """
     cleaned = response.strip()
@@ -211,7 +201,7 @@ async def supervisor_node(state: AgentState, db, tracker: MonitoringTracker) -> 
         input_tokens=in_tokens,
         output_tokens=out_tokens,
         latency_ms=latency,
-        model_used=settings.openai_model,
+        model_used=settings.nvidia_llm_model,
     )
 
     state["task_classification"] = parsed.get("task_classification", "GENERAL_OPS")
@@ -291,7 +281,7 @@ async def rag_agent_node(state: AgentState, db, tracker: MonitoringTracker) -> A
         input_summary=f"Synthesizing {len(chunks)} retrieved chunks",
         output_summary=parsed.get("answer", "")[:200],
         input_tokens=in_tok, output_tokens=out_tok,
-        latency_ms=retrieval_ms + llm_ms, model_used=settings.openai_model,
+        latency_ms=retrieval_ms + llm_ms, model_used=settings.nvidia_llm_model,
     )
 
     state["rag_result"] = parsed
@@ -398,7 +388,7 @@ async def sql_agent_node(state: AgentState, db, tracker: MonitoringTracker) -> A
             output_summary=final_result["result_summary"][:200],
             input_tokens=in_tok + in_tok2, output_tokens=out_tok + out_tok2,
             latency_ms=gen_ms + exec_ms,
-            model_used=settings.openai_model,
+            model_used=settings.nvidia_llm_model,
         )
 
         state["sql_result"] = final_result
@@ -564,7 +554,7 @@ async def investigation_agent_node(state: AgentState, db, tracker: MonitoringTra
         input_summary=f"Synthesizing evidence for: {state['user_query'][:100]}",
         output_summary=f"Report: {parsed.get('summary', '')[:200]}",
         input_tokens=in_tok, output_tokens=out_tok,
-        latency_ms=latency, model_used=settings.openai_model,
+        latency_ms=latency, model_used=settings.nvidia_llm_model,
     )
 
     state["investigation_result"] = parsed
@@ -621,7 +611,7 @@ async def validation_agent_node(state: AgentState, db, tracker: MonitoringTracke
         input_summary="Validation of investigation report",
         output_summary=f"Valid: {parsed.get('is_valid')}, Confidence: {parsed.get('confidence')}",
         input_tokens=in_tok, output_tokens=out_tok,
-        latency_ms=latency, model_used=settings.openai_model,
+        latency_ms=latency, model_used=settings.nvidia_llm_model,
     )
 
     state["validation_result"] = parsed
