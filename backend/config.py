@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 200
     retrieval_top_k: int = 5
-    embedding_dimensions: int = 1536
+    embedding_dimensions: int = 2048
 
     # ── Guardrails ───────────────────────────────────────────────────────────
     max_input_length: int = 4000

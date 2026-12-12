@@ -5,7 +5,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 
 const GRAPH_NODES = [
   { id: 'guardrail_input', name: 'Input Guardrail', role: 'PII & Injection Screening', icon: '🛡️' },
-  { id: 'retriever', name: 'RAG Retriever', role: 'pgvector 1536-d Context Lookup', icon: '🔍' },
+  { id: 'retriever', name: 'RAG Retriever', role: 'pgvector Semantic Context Lookup', icon: '🔍' },
   { id: 'diagnostic', name: 'Diagnostic Reasoner', role: 'Multi-Agent Hypothesis Engine', icon: '🧠' },
   { id: 'runbook', name: 'Runbook Generator', role: 'Operational Runbook Synthesis', icon: '📋' },
   { id: 'guardrail_output', name: 'Output Guardrail', role: 'Safety & Hallucination Gate', icon: '✅' },

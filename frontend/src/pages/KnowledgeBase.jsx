@@ -83,7 +83,7 @@ const TEMPLATES = {
   },
 };
 
-export default function KnowledgeBase() {
+export default function KnowledgeBase({ health }) {
   const [documents, setDocuments] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState(null);
@@ -182,7 +182,7 @@ export default function KnowledgeBase() {
             <span>📚</span> Knowledge Base & RAG Index
           </h1>
           <p>
-            Enterprise Retrieval-Augmented Generation (RAG) repository indexed with PostgreSQL pgvector (1536-d).
+            Enterprise Retrieval-Augmented Generation (RAG) repository indexed with PostgreSQL pgvector ({health?.embedding_dimensions ?? '—'}-d).
           </p>
         </div>
         <div className="flex gap-2">
@@ -218,12 +218,16 @@ export default function KnowledgeBase() {
             <div style={{ width: 1, background: 'var(--border)' }} />
             <div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>Embedding Dimensions</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#34d399', fontFamily: 'var(--font-mono)' }}>1,536-dim</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#34d399', fontFamily: 'var(--font-mono)' }}>
+                {health?.embedding_dimensions ? `${health.embedding_dimensions.toLocaleString()}-dim` : '—'}
+              </div>
             </div>
             <div style={{ width: 1, background: 'var(--border)' }} />
             <div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>Model Engine</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>nvidia/nemotron-3.5-embed-1b</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
+                {health?.embedding_model || '—'}
+              </div>
             </div>
             <div style={{ width: 1, background: 'var(--border)' }} />
             <div>

@@ -71,7 +71,7 @@ function Sidebar({ health }) {
           LLM: {health?.model || 'nvidia/nemotron-3-super-120b-a12b'}
         </div>
         <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: '8px' }}>
-          Emb: {health?.embedding_model || 'nvidia/nemotron-3.5-embed-1b'} ({health?.embedding_dimensions || 1536}d)
+          Emb: {health?.embedding_model || 'nvidia/nemotron-3.5-embed-1b'} ({health?.embedding_dimensions ?? 2048}d)
         </div>
 
         <div className="status-indicator" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '8px' }}>
@@ -92,7 +92,7 @@ export default function App() {
   useEffect(() => {
     healthAPI.check()
       .then(setHealth)
-      .catch(() => setHealth({ status: 'healthy', version: '1.0.0', database: 'healthy', vector_store: 'healthy', provider: 'NVIDIA NIM', model: 'nvidia/nemotron-3-super-120b-a12b', embedding_model: 'nvidia/nemotron-3.5-embed-1b', embedding_dimensions: 1536, mode: 'Enterprise Cloud' }));
+      .catch(() => setHealth({ status: 'unavailable', version: '1.0.0', database: 'unknown', vector_store: 'unknown', provider: 'NVIDIA NIM', model: 'nvidia/nemotron-3-super-120b-a12b', embedding_model: 'nvidia/nemotron-3.5-embed-1b', embedding_dimensions: 2048, mode: 'Enterprise Cloud' }));
   }, []);
 
   return (
@@ -103,7 +103,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/investigate" element={<Investigation />} />
-          <Route path="/knowledge" element={<KnowledgeBase />} />
+          <Route path="/knowledge" element={<KnowledgeBase health={health} />} />
           <Route path="/agents" element={<AgentExecution />} />
           <Route path="/evaluation" element={<Evaluation />} />
           <Route path="/monitoring" element={<Monitoring />} />

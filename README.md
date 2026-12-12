@@ -756,10 +756,10 @@ Create a `.env` file in the project root. **Never commit `.env` or API keys to G
 
 ```env
 # ── NVIDIA AI Engine ────────────
-NVIDIA_API_KEY=
+NVIDIA_API_KEY=your-nvidia-api-key
 NVIDIA_LLM_MODEL=nvidia/nemotron-3-super-120b-a12b
 NVIDIA_EMBEDDING_MODEL=nvidia/nemotron-3.5-embed-1b
-EMBEDDING_DIMENSIONS=1536
+EMBEDDING_DIMENSIONS=2048
 NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
 
 # ── Database ────────────────────
@@ -807,14 +807,20 @@ Copy `.env.example` to `.env` and fill in your own values.
 
 ## 19. Database Setup
 
-Create the PostgreSQL database:
+Create the database named in `DATABASE_URL` (the default is `enterpriseops_db`), then enable pgvector in that database. The pgvector server files must be installed for the same PostgreSQL major version that is running.
 
-```sql
-CREATE DATABASE enterpriseops;
-CREATE EXTENSION IF NOT EXISTS vector;
+```bash
+psql -h localhost -U enterpriseops -d enterpriseops_db
 ```
 
-The backend database initialization process creates the required application tables.
+At the `psql` prompt, run:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+SELECT '[1,2]'::vector;
+```
+
+If you use different database credentials or a different database name, change the command to match `DATABASE_URL` in `.env`. The backend creates its application tables automatically at startup; the Olist seed and document-ingestion commands populate the data afterward.
 
 ### Database Separation
 

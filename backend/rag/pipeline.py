@@ -45,6 +45,46 @@ from backend.database.models import Document, DocumentChunk
 from backend.monitoring.tracker import MonitoringTracker
 
 
+class NVIDIAEmbeddings(OpenAIEmbeddings):
+    """OpenAI-compatible NVIDIA embeddings adapter."""
+
+    def embed_documents(self, texts):
+        response = self.client.create(
+            model=self.model,
+            input=texts,
+            encoding_format="float",
+            extra_body={"input_type": "passage"},
+        )
+        return [item.embedding for item in response.data]
+
+    async def aembed_documents(self, texts):
+        response = await self.async_client.create(
+            model=self.model,
+            input=texts,
+            encoding_format="float",
+            extra_body={"input_type": "passage"},
+        )
+        return [item.embedding for item in response.data]
+
+    def embed_query(self, text):
+        response = self.client.create(
+            model=self.model,
+            input=[text],
+            encoding_format="float",
+            extra_body={"input_type": "query"},
+        )
+        return response.data[0].embedding
+
+    async def aembed_query(self, text):
+        response = await self.async_client.create(
+            model=self.model,
+            input=[text],
+            encoding_format="float",
+            extra_body={"input_type": "query"},
+        )
+        return response.data[0].embedding
+
+
 class RAGPipeline:
     """
     Encapsulates the full RAG lifecycle.
@@ -70,7 +110,7 @@ class RAGPipeline:
             "max_retries": 3,
             "request_timeout": 60.0,
         }
-        self.embedder = OpenAIEmbeddings(**embed_kwargs)
+        self.embedder = NVIDIAEmbeddings(**embed_kwargs)
 
         # RecursiveCharacterTextSplitter attempts to preserve sentence/paragraph
         # boundaries, giving better semantic coherence than fixed-length splits.
