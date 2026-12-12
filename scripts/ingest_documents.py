@@ -35,17 +35,18 @@ async def main() -> None:
 
     async with AsyncSessionLocal() as db:
         from sqlalchemy import select
-        from backend.database.models import DocumentChunk
-
-        # Check if already ingested
-        chunks_check = await db.execute(select(DocumentChunk).limit(1))
-        if chunks_check.scalar_one_or_none():
-            print("✓ Knowledge base already ingested, skipping.")
-            return
+        from backend.database.models import Document, DocumentChunk
 
         for md_file in md_files:
             content = md_file.read_text(encoding="utf-8").strip()
             title = md_file.stem.replace("_", " ").title()
+            existing = await db.execute(
+                select(Document).where(Document.filename == md_file.name)
+            )
+            if existing.scalar_one_or_none():
+                print(f"  ✓ Already ingested: {title} ({md_file.name})")
+                continue
+
             doc_type = "GUIDE"
             category = "GENERAL"
             doc_metadata = {
