@@ -34,7 +34,7 @@ An AI-powered enterprise operations platform that combines multi-agent orchestra
 24. [Guardrails and Security](#24-guardrails-and-security)
 25. [Monitoring and Observability](#25-monitoring-and-observability)
 26. [CI/CD Pipeline](#26-cicd-pipeline)
-27. [Azure Deployment](#27-azure-deployment)
+27. [AWS Deployment](#27-aws-deployment)
 28. [Limitations](#28-limitations)
 29. [Future Improvements](#29-future-improvements)
 
@@ -745,7 +745,7 @@ EnterpriseOps-AI/
 | Validation | Pydantic |
 | Containers | Docker, Docker Compose |
 | CI/CD | GitHub Actions |
-| Cloud | Azure |
+| Cloud | AWS |
 | Testing | pytest, httpx |
 
 ---
@@ -1060,8 +1060,8 @@ graph TD
     A --> B[Backend Tests]
     B --> C[Frontend Build]
     C --> D[Docker Build]
-    D --> E[Push Container Image]
-    E --> F[Optional Azure Deployment]
+    D --> E[Push Images to Amazon ECR]
+    E --> F[Deploy ECS Services]
 ```
 
 ### Pipeline Activities
@@ -1070,33 +1070,41 @@ graph TD
 2. Execute backend tests.
 3. Build React frontend.
 4. Build Docker images.
-5. Push images to GitHub Container Registry.
-6. Execute optional Azure deployment.
+5. On pushes to `main`, push images to Amazon ECR and redeploy ECS services.
 
-Azure deployment requires separately provisioned infrastructure and configured GitHub secrets.
+AWS deployment requires separately provisioned infrastructure and configured GitHub Actions secrets and variables.
 
 ---
 
-## 27. Azure Deployment
+## 27. AWS Deployment
 
-| Component | Azure Service |
+| Component | AWS Service |
 |-----------|---------------|
-| Backend | Azure Container Apps |
-| Frontend | Azure Static Web Apps |
-| Database | Azure Database for PostgreSQL |
-| Container Registry | Azure Container Registry |
+| Backend | Amazon ECS on Fargate |
+| Frontend | Amazon ECS on Fargate |
+| Database | PostgreSQL on Amazon RDS or another reachable PostgreSQL service |
+| Container Registry | Amazon ECR |
 | CI/CD | GitHub Actions |
 
-The deployment workflow requires:
+Before enabling the workflow, provision:
 
-* Azure subscription.
-* Provisioned cloud resources.
-* Database configuration.
-* Container registry access.
-* GitHub Actions secrets.
-* Appropriate network and access configuration.
+* An AWS ECS cluster and backend/frontend services, with task definitions that use the ECR repositories `enterpriseops-backend:latest` and `enterpriseops-frontend:latest`.
+* The two ECR repositories, a network load balancer/application load balancer as appropriate, and network/security-group access.
+* ECS service discovery so the frontend container can resolve the backend as `backend:8000` (matching `frontend/nginx.conf`).
+* Database connectivity and the application environment variables in the backend task definition. Keep credentials in AWS Secrets Manager or ECS secrets, not in GitHub variables.
+* An AWS IAM role trusted by GitHub Actions OIDC with least-privilege ECR push and ECS update permissions.
 
-The presence of a deployment workflow does not establish that a live Azure deployment has been completed or verified.
+Configure these GitHub Actions values in the `production` environment:
+
+| Name | Type | Purpose |
+|------|------|---------|
+| `AWS_ROLE_TO_ASSUME` | Secret | IAM role ARN for GitHub OIDC |
+| `AWS_REGION` | Variable | AWS region containing the ECR repositories and ECS cluster |
+| `AWS_ECS_CLUSTER` | Variable | ECS cluster name |
+| `AWS_ECS_BACKEND_SERVICE` | Variable | Existing backend ECS service name |
+| `AWS_ECS_FRONTEND_SERVICE` | Variable | Existing frontend ECS service name |
+
+On pushes to `main`, the workflow builds and pushes `latest` and commit-SHA images, then forces new deployments of both services. The task definitions must refer to the `latest` ECR tags for the force-new-deployment step to pick up the new images. A successful CI workflow does not establish that a live deployment has been completed unless AWS resources and credentials are configured.
 
 ---
 
@@ -1139,4 +1147,4 @@ By combining LangGraph, LangChain, PostgreSQL, pgvector, FastAPI, and React, the
 
 ### Core Technologies
 
-Python · FastAPI · React.js · LangChain · LangGraph · Multi-Agent Systems · RAG · PostgreSQL · pgvector · NVIDIA NIM · Embeddings · SQL Intelligence · Prompt Engineering · Structured Outputs · AI Evaluation · Guardrails · Monitoring · Docker · GitHub Actions · Azure
+Python · FastAPI · React.js · LangChain · LangGraph · Multi-Agent Systems · RAG · PostgreSQL · pgvector · NVIDIA NIM · Embeddings · SQL Intelligence · Prompt Engineering · Structured Outputs · AI Evaluation · Guardrails · Monitoring · Docker · GitHub Actions · AWS

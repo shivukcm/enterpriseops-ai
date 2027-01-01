@@ -92,11 +92,6 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
 
-    # ── Azure Storage (for document uploads) ─────────────────────────────────
-    azure_storage_connection_string: Optional[str] = None
-    azure_storage_container: str = "enterpriseops-docs"
-
-
 @lru_cache
 def get_settings() -> Settings:
     """Return a cached Settings singleton."""
